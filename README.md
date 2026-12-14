@@ -50,6 +50,8 @@ ASSESSMENT_DEMO_BRANCH=ration-desk-assessment-demo
 ASSESSMENT_DEMO_SEED_CONFIRMATION=SEED_ONLY_THE_ISOLATED_PUBLIC_ASSESSMENT_DATABASE
 ```
 
+For local sign-in, also set `DATABASE_URL` to the same pooled assessment URL and `DATABASE_URL_UNPOOLED` to the same direct assessment URL. The app uses these standard variables for authentication and application queries; the `ASSESSMENT_DEMO_*` variables are only for the seeder. Restart `npm run dev` after changing the URLs. These demo accounts do not exist on the migration database or other environments.
+
 First create the initial management account through `POST /api/bootstrap-management`, using the `demo_manager` username and password above. Keep the bootstrap secret private and remove it after the request succeeds. Then run:
 
 ```sh
