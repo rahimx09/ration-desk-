@@ -49,3 +49,16 @@ Use the published demo accounts and fabricated identities only:
 - Run relevant focused tests, PostgreSQL integration tests, deployed smoke tests, `npm test`, and `npm run build`.
 - Record the exact command and outcome for each validation run.
 - Do not update the roadmap to complete until all required checks pass.
+
+## Current Production Deployment Validation
+
+- Production URL: https://ration-desk-assessment-demo.vercel.app
+- `npm test`: passed; 17 test files passed, 1 opt-in file skipped; 118 tests passed, 1 skipped.
+- `npm run build`: passed with Next.js 16.5.1.
+- `vercel deploy --dry --json --project ration-desk-assessment-demo --scope rahim-dev`: passed; the 111-file upload manifest excluded `.env*`, SQLite files, and `node_modules` (7 files ignored).
+- `vercel deploy --prod --project ration-desk-assessment-demo --scope rahim-dev --yes --verify`: READY; Vercel verified the production root with HTTP 200. The first attempt failed because the new project had no framework selected; setting the framework to Next.js fixed the retry.
+- Anonymous access to `/login` returned the Ration Desk sign-in page. Management, supervisor, volunteer, and family demo accounts all signed in successfully. The family view showed only its linked fabricated record with a masked CNIC.
+- No production runtime errors were reported by Vercel's error summary in the first hour; the recent 30-minute error/fatal log query returned no entries.
+- All four required production variables are stored as sensitive Vercel variables; the canonical URL is also stored with Secret visibility by the CLI default. `BOOTSTRAP_MANAGEMENT_SECRET` is absent because the assessment manager account was already seeded.
+- Not yet verified against the live deployment: direct wrong-role/API requests, cross-family access denial, and write/persistence workflows. These remain required before marking the full feature complete.
+- Automatic Git deployments are not configured. `vercel git connect https://github.com/rahimx09/ration-desk-.git --scope rahim-dev --project ration-desk-assessment-demo` failed because the Vercel account still lacks a GitHub Login Connection. The live deployment is currently CLI-based.

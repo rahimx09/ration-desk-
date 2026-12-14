@@ -24,9 +24,9 @@ Ration Desk is a welfare desk application for managing family eligibility, ratio
 
 ## Instructor Assessment Demo
 
-**Deployment URL:** pending deployment
+**Deployment URL:** https://ration-desk-assessment-demo.vercel.app
 
-**Status:** the dedicated Neon assessment database is seeded with fabricated records and role accounts; deployment is still pending.
+**Status:** live on Vercel Production with the dedicated Neon assessment database. The site is publicly reachable without a Vercel account, and sign-in has been verified for all four roles.
 
 These are intentionally public, demo-only credentials for an isolated database containing fabricated data. Anyone with them can modify the assessment demo.
 
