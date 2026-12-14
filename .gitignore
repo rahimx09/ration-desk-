@@ -16,3 +16,7 @@ next-env.d.ts
 coverage/
 npm-debug.log*
 .DS_Store
+
+# Local SQLite data
+/data/*.sqlite
+/data/*.sqlite-*

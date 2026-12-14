@@ -28,10 +28,11 @@
 - Use database constraints or transactions for duplicate CNIC prevention and month-based ration limits.
 - Use transactions for distributions so stock reduction and distribution/slip creation succeed or fail together.
 - A relational database is appropriate because the data has clear relationships and operations need consistency.
-- Recommended development setup: SQLite for a local project database.
+- Development database: SQLite using Node.js's built-in `node:sqlite` API. The app requires Node.js 22.5 or later and writes to `data/ration-desk.sqlite` by default. Override the location with `RATION_DESK_DB_PATH`.
 - Recommended hosted setup: PostgreSQL on the deployment platform.
 
 The database implementation should not move the existing business rules out of `lib/ration-desk.ts`.
+The family feature currently uses local SQLite. The production database and migration approach still need to be selected before deployment.
 
 ## Authentication and Authorization
 
@@ -40,6 +41,7 @@ The database implementation should not move the existing business rules out of `
 - Protect routes and server actions on both the UI and server.
 - Define permissions per role and keep family access restricted to the authenticated family's own record.
 - Mask CNIC values in all views and APIs.
+- Until staff authentication is implemented, family registration must remain disabled in production. Do not expose the unauthenticated development form publicly.
 
 The final authentication provider can be selected from a Next.js-compatible library or framework; it must support secure sessions and server-side authorization.
 
