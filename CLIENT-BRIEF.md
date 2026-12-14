@@ -7,7 +7,7 @@ We are a welfare desk in Karachi. Every month we give free ration to families wh
 We use a register and WhatsApp. Some families collect ration twice. Stock runs out without warning. At the end of the month nobody knows how many families we helped.
 
 ## What we want
-A simple web app for the desk, with 4 features. Build them in this order.
+A simple web app for the desk, with 4 features and database. Build them in this order.
 
 ### Feature 1: Families
 - R1: Every family needs the name of the head of the family.
