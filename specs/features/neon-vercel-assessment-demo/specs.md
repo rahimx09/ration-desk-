@@ -33,6 +33,10 @@ Finish the SQLite-to-Neon PostgreSQL application migration, deploy Ration Desk t
 - The assessment deployment uses a dedicated Neon database/branch, isolated from other environments.
 - Seed only fabricated families and operational data. Never load real welfare data or personal information.
 
+For the current assessment deployment, the management account was already provisioned by the trusted demo seeder, so `BOOTSTRAP_MANAGEMENT_SECRET` is not configured in Vercel. The production URL is public so instructors can reach the app login without a Vercel account; preview deployments remain protected.
+
+The current deployment was created from the local CLI because Vercel reports that the account needs a GitHub Login Connection before the repository can be linked. Automatic deployments on future pushes remain pending that connection.
+
 ## Instructor Accounts and Demo Data
 
 - Provide one stable demo account for each application role: `management`, `supervisor`, `volunteer`, and `family`.

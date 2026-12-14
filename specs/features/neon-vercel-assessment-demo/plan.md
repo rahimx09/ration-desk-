@@ -19,9 +19,10 @@
 5. Add a controlled, repeatable demo-provisioning process that creates fabricated families, stock, and role accounts, including a family account linked to a fabricated family.
 6. Ensure demo provisioning is run only by a trusted operator for the dedicated assessment database; do not expose an unauthenticated seed or reset endpoint.
 7. Keep stable demo account credentials separate from production secrets. Document the Vercel URL and role-specific demo logins in the README or a clearly linked instructor-access document, marked public and demo-only.
-8. Configure and deploy the app on Vercel with the required environment variables. Bootstrap the initial management account with a one-time secret, then remove that secret after success.
-9. Smoke-test sign-in, permissions, family isolation, persistence, and core workflows on the deployed assessment environment.
-10. Update the roadmap only after relevant tests and the production build pass.
+8. Configure and deploy the app on Vercel with the required environment variables. The assessment database already has a seeded management account, so do not configure a bootstrap secret for this deployment.
+9. Smoke-test sign-in, permissions, family isolation, persistence, and core workflows on the deployed assessment environment. All four role sign-ins are verified; direct wrong-role/family-isolation requests and deployed write workflows remain to be checked.
+10. Connect the repository to Vercel Git integration so future pushes deploy automatically; this is blocked until the Vercel account has a GitHub Login Connection.
+11. Update the roadmap only after relevant tests and the production build pass.
 
 ## Security and Compatibility Notes
 
@@ -35,12 +36,13 @@
 
 ## Completion Checklist
 
-- [ ] PostgreSQL persistence and authentication are verified against an isolated database.
-- [ ] PostgreSQL integration tests cover schema, persistence, constraints, and transactional behavior.
-- [ ] The Neon schema and Better Auth initialization work on the intended assessment branch.
-- [ ] The assessment deployment uses only fabricated data and has a controlled demo provisioning process.
-- [ ] Stable instructor credentials exist for management, supervisor, volunteer, and family roles.
-- [ ] Instructor access instructions are documented without exposing infrastructure secrets.
-- [ ] Vercel environment configuration and deployment are complete; the bootstrap secret is removed after setup.
-- [ ] Each role's deployed access and restrictions are smoke-tested.
-- [ ] `npm test` and `npm run build` pass before the roadmap is updated.
+- [x] PostgreSQL persistence and authentication are verified against an isolated database.
+- [x] PostgreSQL integration tests cover schema, persistence, constraints, and transactional behavior.
+- [x] The Neon schema and Better Auth initialization work on the intended assessment branch.
+- [x] The assessment deployment uses only fabricated data and has a controlled demo provisioning process.
+- [x] Stable instructor credentials exist for management, supervisor, volunteer, and family roles; all four sign-ins work on the deployment.
+- [x] Instructor access instructions are documented without exposing infrastructure secrets.
+- [x] Vercel production environment configuration and deployment are complete; no bootstrap secret is configured because the management account was pre-seeded.
+- [ ] Direct wrong-role/family-isolation requests and deployed write workflows are smoke-tested.
+- [ ] GitHub automatic deployments are connected; Vercel currently requires an account-level GitHub Login Connection.
+- [x] `npm test` and `npm run build` pass before the roadmap is updated.
