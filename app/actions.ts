@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createFamilyStore } from "@/lib/family-store";
 import { createStockStore } from "@/lib/stock-store";
+import { createDistributionStore } from "@/lib/distribution-store";
 import type { FamilyInput, Status } from "@/lib/ration-desk";
 
 export type FamilyFormState = {
@@ -12,6 +13,11 @@ export type FamilyFormState = {
 };
 
 export type StockFormState = {
+  kind: "idle" | "error" | "success";
+  message: string;
+};
+
+export type DistributionFormState = {
   kind: "idle" | "error" | "success";
   message: string;
 };
@@ -90,6 +96,45 @@ export async function addStockAction(
     return {
       kind: "success",
       message: `Added ${quantity} ${item}. Current stock is ${result.stock[item as keyof typeof result.stock]}.`,
+    };
+  } finally {
+    store.close();
+  }
+}
+
+export async function distributeAction(
+  _previousState: DistributionFormState,
+  formData: FormData,
+): Promise<DistributionFormState> {
+  if (process.env.NODE_ENV === "production") {
+    return {
+      kind: "error",
+      message: "Distribution is disabled until staff sign-in and role authorization are configured.",
+    };
+  }
+
+  const cnic = getText(formData, "cnic");
+  const date = getText(formData, "date");
+  const store = createDistributionStore();
+
+  try {
+    const result = store.distribute(cnic, date);
+    if (!result.ok) {
+      return { kind: "error", message: result.error };
+    }
+
+    revalidatePath("/");
+    const packageText = Object.entries(result.package)
+      .map(([item, quantity]) => `${item}: ${quantity}`)
+      .join(", ");
+    return {
+      kind: "success",
+      message: `Distribution successful for ${result.maskedCnic}. Slip: ${result.slip}. Package — ${packageText}.`,
+    };
+  } catch {
+    return {
+      kind: "error",
+      message: "Distribution could not be saved. No stock or distribution changes were made.",
     };
   } finally {
     store.close();

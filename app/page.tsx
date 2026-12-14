@@ -1,5 +1,6 @@
 import { FamilyRegistrationForm } from "./family-registration-form";
 import { StockForm } from "./stock-form";
+import { DistributionForm } from "./distribution-form";
 import { createStockStore } from "@/lib/stock-store";
 import { ITEMS } from "@/lib/ration-desk";
 
@@ -73,6 +74,21 @@ export default function Home() {
         ) : (
           <p className="notice" role="status">
             Stock changes are disabled until staff sign-in and role permissions are configured.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="distribution-heading" className="panel distribution-panel">
+        <h2 id="distribution-heading">Distribution day</h2>
+        <p className="section-description">
+          Verify a registered eligible family and distribute one package once per calendar month.
+        </p>
+
+        {registrationEnabled ? (
+          <DistributionForm />
+        ) : (
+          <p className="notice" role="status">
+            Distribution is disabled until staff sign-in and role permissions are configured.
           </p>
         )}
       </section>

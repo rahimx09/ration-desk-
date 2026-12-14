@@ -239,6 +239,53 @@ h1 {
   opacity: 0.7;
 }
 
+.distribution-panel {
+  margin-top: 24px;
+}
+
+.distribution-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 18px;
+  margin-top: 24px;
+  border-top: 1px solid #e5ebe7;
+  padding-top: 24px;
+}
+
+.distribution-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.distribution-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #bdcbc2;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+.distribution-form button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #24633e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.distribution-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 @media (max-width: 580px) {
   .page-shell {
     margin: 28px auto;
@@ -253,6 +300,10 @@ h1 {
   }
 
   .stock-form {
+    grid-template-columns: 1fr;
+  }
+
+  .distribution-form {
     grid-template-columns: 1fr;
   }
 }
