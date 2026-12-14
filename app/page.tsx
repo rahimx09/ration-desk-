@@ -9,11 +9,11 @@ import { ReviewQueue } from "./review-queue";
 import { SignOutButton } from "./sign-out-button";
 import { FamilyStatusView } from "./family-status-view";
 import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
-import { createStockStore } from "@/lib/stock-store";
-import { createReviewStore } from "@/lib/review-store";
+import { createPostgresStockStore } from "@/lib/postgres-stock-store";
+import { createPostgresReviewStore } from "@/lib/postgres-review-store";
 import { ITEMS } from "@/lib/ration-desk";
-import { createFamilyStatusStore } from "@/lib/family-status-store";
-import type { PendingReview } from "@/lib/review-store";
+import { createPostgresFamilyStatusStore } from "@/lib/postgres-family-status-store";
+import type { PendingReview } from "@/lib/postgres-review-store";
 
 function PageHeader({ name, role }: { name: string; role: string }) {
   return (
@@ -57,13 +57,8 @@ export default async function Home() {
       );
     }
 
-    const familyStore = createFamilyStatusStore();
-    let familyStatus;
-    try {
-      familyStatus = familyStore.getStatus(principal.familyCnic);
-    } finally {
-      familyStore.close();
-    }
+    const familyStore = createPostgresFamilyStatusStore();
+    const familyStatus = await familyStore.getStatus(principal.familyCnic);
     if (!familyStatus) {
       return (
         <main className="page-shell">
@@ -80,25 +75,15 @@ export default async function Home() {
     );
   }
 
-  const stockStore = createStockStore();
-  let stock;
-  let lowStockItems;
-  try {
-    stock = stockStore.getStock();
-    lowStockItems = stockStore.getLowStockItems();
-  } finally {
-    stockStore.close();
-  }
+  const stockStore = createPostgresStockStore();
+  const stock = await stockStore.getStock();
+  const lowStockItems = await stockStore.getLowStockItems();
 
   const canReview = principalHasCapability(principal, "review_cases");
   let pendingReviews: PendingReview[] = [];
   if (canReview) {
-    const reviewStore = createReviewStore();
-    try {
-      pendingReviews = reviewStore.getPendingReviews();
-    } finally {
-      reviewStore.close();
-    }
+    const reviewStore = createPostgresReviewStore();
+    pendingReviews = await reviewStore.getPendingReviews();
   }
 
   return (

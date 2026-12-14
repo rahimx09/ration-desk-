@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createFamilyStore } from "@/lib/family-store";
-import { createStockStore } from "@/lib/stock-store";
-import { createDistributionStore } from "@/lib/distribution-store";
-import { createReportStore } from "@/lib/report-store";
+import { createPostgresFamilyStore } from "@/lib/postgres-family-store";
+import { createPostgresStockStore } from "@/lib/postgres-stock-store";
+import { createPostgresDistributionStore } from "@/lib/postgres-distribution-store";
+import { createPostgresReportStore } from "@/lib/postgres-report-store";
 import type { FamilyInput, Status } from "@/lib/ration-desk";
-import type { PublicMonthlyReport } from "@/lib/report-store";
+import type { PublicMonthlyReport } from "@/lib/postgres-report-store";
 import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
 
 export type FamilyFormState = {
@@ -63,22 +63,18 @@ export async function registerFamilyAction(
     income: getWholeNumber(formData, "income"),
   };
 
-  const store = createFamilyStore();
-  try {
-    const result = store.register(input);
-    if (!result.ok) {
-      return { kind: "error", message: result.error };
-    }
-
-    revalidatePath("/");
-    return {
-      kind: "success",
-      status: result.status,
-      message: `Family registered. CNIC: ${result.maskedCnic}. Status: ${result.status.replace("_", " ")}.`,
-    };
-  } finally {
-    store.close();
+  const store = createPostgresFamilyStore();
+  const result = await store.register(input);
+  if (!result.ok) {
+    return { kind: "error", message: result.error };
   }
+
+  revalidatePath("/");
+  return {
+    kind: "success",
+    status: result.status,
+    message: `Family registered. CNIC: ${result.maskedCnic}. Status: ${result.status.replace("_", " ")}.`,
+  };
 }
 
 export async function addStockAction(
@@ -96,22 +92,17 @@ export async function addStockAction(
   const item = getText(formData, "item");
   const quantityText = getText(formData, "quantity");
   const quantity = /^\d+$/.test(quantityText) ? Number(quantityText) : Number.NaN;
-  const store = createStockStore();
-
-  try {
-    const result = store.add(item, quantity);
-    if (!result.ok) {
-      return { kind: "error", message: result.error };
-    }
-
-    revalidatePath("/");
-    return {
-      kind: "success",
-      message: `Added ${quantity} ${item}. Current stock is ${result.stock[item as keyof typeof result.stock]}.`,
-    };
-  } finally {
-    store.close();
+  const store = createPostgresStockStore();
+  const result = await store.add(item, quantity);
+  if (!result.ok) {
+    return { kind: "error", message: result.error };
   }
+
+  revalidatePath("/");
+  return {
+    kind: "success",
+    message: `Added ${quantity} ${item}. Current stock is ${result.stock[item as keyof typeof result.stock]}.`,
+  };
 }
 
 export async function distributeAction(
@@ -128,10 +119,9 @@ export async function distributeAction(
 
   const cnic = getText(formData, "cnic");
   const date = getText(formData, "date");
-  const store = createDistributionStore();
-
+  const store = createPostgresDistributionStore();
   try {
-    const result = store.distribute(cnic, date);
+    const result = await store.distribute(cnic, date);
     if (!result.ok) {
       return { kind: "error", message: result.error };
     }
@@ -149,8 +139,6 @@ export async function distributeAction(
       kind: "error",
       message: "Distribution could not be saved. No stock or distribution changes were made.",
     };
-  } finally {
-    store.close();
   }
 }
 
@@ -167,9 +155,9 @@ export async function getMonthlyReportAction(
   }
 
   const month = getText(formData, "month");
-  const store = createReportStore();
+  const store = createPostgresReportStore();
   try {
-    const report = store.getMonthlyReport(month);
+    const report = await store.getMonthlyReport(month);
     return {
       kind: "success",
       message: `Monthly report loaded for ${month}.`,
@@ -184,7 +172,5 @@ export async function getMonthlyReportAction(
       kind: "error",
       message: "The monthly report could not be loaded. Saved report data may be invalid.",
     };
-  } finally {
-    store.close();
   }
 }

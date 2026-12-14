@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureAuthSchema, getAuth } from "@/lib/auth";
-import { createAuthzStore } from "@/lib/authz-store";
+import { createPostgresAuthzStore } from "@/lib/postgres-authz-store";
 import { getCurrentPrincipal } from "@/lib/authorization";
 
 export type LoginFormState = {
@@ -39,14 +39,9 @@ export async function signInAction(
       body: { username, password, rememberMe: true },
       headers: await headers(),
     });
-    const store = createAuthzStore();
-    let account;
-    try {
-      store.initialize();
-      account = store.getAccount(result.user.id);
-    } finally {
-      store.close();
-    }
+    const store = createPostgresAuthzStore();
+    await store.initialize();
+    const account = await store.getAccount(result.user.id);
     if (!account) {
       await getAuth().api.signOut({ headers: await headers() });
       return { kind: "error", message: "This account does not have Ration Desk access." };
@@ -99,13 +94,9 @@ export async function changeOwnPasswordAction(
     throw error;
   }
 
-  const store = createAuthzStore();
-  try {
-    store.initialize();
-    store.setPasswordChanged(principal.userId);
-  } finally {
-    store.close();
-  }
+  const store = createPostgresAuthzStore();
+  await store.initialize();
+  await store.setPasswordChanged(principal.userId);
 
   revalidatePath("/", "layout");
   redirect("/");

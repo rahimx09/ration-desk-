@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { provisionAccount } from "@/lib/account-service";
-import { createAuthzStore } from "@/lib/authz-store";
+import { createPostgresAuthzStore } from "@/lib/postgres-authz-store";
 import { ensureAuthSchema } from "@/lib/auth";
 
 function isBootstrapSecretValid(provided: string | null, expected: string | undefined): boolean {
@@ -20,14 +20,10 @@ export async function POST(request: NextRequest) {
   }
 
   await ensureAuthSchema();
-  const authz = createAuthzStore();
-  try {
-    authz.initialize();
-    if (authz.hasManagementAccount()) {
-      return NextResponse.json({ error: "Initial management setup has already been completed." }, { status: 409 });
-    }
-  } finally {
-    authz.close();
+  const authz = createPostgresAuthzStore();
+  await authz.initialize();
+  if (await authz.hasManagementAccount()) {
+    return NextResponse.json({ error: "Initial management setup has already been completed." }, { status: 409 });
   }
 
   let body: unknown;

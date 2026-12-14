@@ -4,7 +4,11 @@ import { dirname, resolve } from "node:path";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
-import { createAuthzStore } from "./authz-store";
+import {
+  ensurePostgresSchema,
+  getPostgresPool,
+  withPostgresMigrationPool,
+} from "./postgres-database";
 
 function getDefaultDatabasePath(): string {
   return process.env.RATION_DESK_DB_PATH
@@ -23,7 +27,17 @@ export function createRationDeskAuth(
   }
 
   const database = new DatabaseSync(resolvedPath);
-  const instance = betterAuth({
+  const instance = createAuthWithDatabase(database, secret, baseURL);
+  authDatabases.set(instance, database);
+  return instance;
+}
+
+function createAuthWithDatabase(
+  database: DatabaseSync | ReturnType<typeof getPostgresPool>,
+  secret: string,
+  baseURL: string,
+) {
+  return betterAuth({
     database,
     secret,
     baseURL,
@@ -47,8 +61,6 @@ export function createRationDeskAuth(
       useSecureCookies: process.env.NODE_ENV === "production",
     },
   });
-  authDatabases.set(instance, database);
-  return instance;
 }
 
 type RationDeskAuth = ReturnType<typeof createRationDeskAuth>;
@@ -82,8 +94,8 @@ export function getAuth(): RationDeskAuth {
   const globalAuth = globalThis as AuthGlobal;
   if (!globalAuth.rationDeskAuth) {
     const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-    globalAuth.rationDeskAuth = createRationDeskAuth(
-      getDefaultDatabasePath(),
+    globalAuth.rationDeskAuth = createAuthWithDatabase(
+      getPostgresPool(),
       getSecret(),
       baseURL,
     );
@@ -95,16 +107,30 @@ export async function ensureAuthSchema(): Promise<void> {
   const globalAuth = globalThis as AuthGlobal;
   if (!globalAuth.rationDeskAuthSchema) {
     globalAuth.rationDeskAuthSchema = (async () => {
-      const auth = getAuth();
-      const context = await auth.$context;
-      await context.runMigrations();
-      const store = createAuthzStore();
-      try {
-        store.initialize();
-      } finally {
-        store.close();
-      }
-    })();
+      await withPostgresMigrationPool("schema.migrate.auth", async (pool) => {
+        const migrationAuth = createAuthWithDatabase(
+          pool,
+          getSecret(),
+          process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+        );
+        const migrationLock = await pool.connect();
+        let lockHeld = false;
+        try {
+          await migrationLock.query("SELECT pg_advisory_lock(728401926)");
+          lockHeld = true;
+          const context = await migrationAuth.$context;
+          await context.runMigrations();
+          await migrationLock.query("SELECT pg_advisory_unlock(728401926)");
+          lockHeld = false;
+        } finally {
+          migrationLock.release(lockHeld);
+        }
+      });
+      await ensurePostgresSchema();
+    })().catch((error: unknown) => {
+      globalAuth.rationDeskAuthSchema = undefined;
+      throw error;
+    });
   }
   await globalAuth.rationDeskAuthSchema;
 }

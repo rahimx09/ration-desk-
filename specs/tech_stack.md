@@ -28,11 +28,12 @@
 - Use database constraints or transactions for duplicate CNIC prevention and month-based ration limits.
 - Use transactions for distributions so stock reduction and distribution/slip creation succeed or fail together.
 - A relational database is appropriate because the data has clear relationships and operations need consistency.
-- Development database: SQLite using Node.js's built-in `node:sqlite` API. The app requires Node.js 22.5 or later and writes to `data/ration-desk.sqlite` by default. Override the location with `RATION_DESK_DB_PATH`.
-- Recommended hosted setup: PostgreSQL on the deployment platform.
+- Application database: Neon PostgreSQL, accessed through the `pg` driver. Use the pooled `DATABASE_URL` for application queries and the direct `DATABASE_URL_UNPOOLED` for automatic schema migrations and administrative work.
+- Application schemas are versioned and initialized on the first server request. Better Auth applies its own PostgreSQL schema migrations during authentication setup.
+- SQLite persistence modules remain available to isolate existing persistence tests; the running application uses the PostgreSQL store modules.
 
 The database implementation should not move the existing business rules out of `lib/ration-desk.ts`.
-The current application uses one persistent SQLite database for families, stock, distributions, reports, authentication, and role links. Use a single persistent Node.js deployment; multi-instance hosting requires a shared database migration plan.
+The existing local SQLite database is not copied automatically. New Neon branches start with no Ration Desk families, stock, distributions, or staff accounts; bootstrap the first management account separately.
 
 ## Authentication and Authorization
 
@@ -84,4 +85,5 @@ The current application uses one persistent SQLite database for families, stock,
 - Deploy the Next.js application to a Node.js-compatible hosting platform.
 - Store environment variables securely and never commit database credentials or secrets.
 - Use HTTPS in production.
-- Persist database data; do not rely on browser local storage as the source of truth.
+- Set `DATABASE_URL` to the Neon pooled URL and configure Better Auth secrets in the deployment environment.
+- Persist application records in PostgreSQL; do not rely on local files or browser storage as the source of truth.
