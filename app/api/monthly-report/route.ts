@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildMonthlyReportCsv } from "@/lib/monthly-report-csv";
-import { createReportStore } from "@/lib/report-store";
+import { createPostgresReportStore } from "@/lib/postgres-report-store";
 import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
 
 export async function GET(request: NextRequest) {
@@ -20,9 +20,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const store = createReportStore();
+  const store = createPostgresReportStore();
   try {
-    const report = store.getMonthlyReport(month);
+    const report = await store.getMonthlyReport(month);
     const csv = buildMonthlyReportCsv(month, report);
     return new NextResponse(csv, {
       status: 200,
@@ -36,7 +36,5 @@ export async function GET(request: NextRequest) {
       { error: "The monthly report could not be generated." },
       { status: 500 },
     );
-  } finally {
-    store.close();
   }
 }

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { ensureAuthSchema, getAuth } from "./auth";
-import { createAuthzStore, type AppRole } from "./authz-store";
+import { createPostgresAuthzStore, type AppRole } from "./postgres-authz-store";
 import { roleHasCapability, type Capability } from "./role-permissions";
 
 export type Principal = {
@@ -20,25 +20,21 @@ export async function getCurrentPrincipal(): Promise<Principal | null> {
     return null;
   }
 
-  const store = createAuthzStore();
-  try {
-    store.initialize();
-    const account = store.getAccount(session.user.id);
-    if (!account || typeof session.user.username !== "string") {
-      return null;
-    }
-
-    return {
-      userId: session.user.id,
-      name: session.user.name,
-      username: session.user.username,
-      role: account.role,
-      familyCnic: account.familyCnic,
-      mustChangePassword: account.mustChangePassword,
-    };
-  } finally {
-    store.close();
+  const store = createPostgresAuthzStore();
+  await store.initialize();
+  const account = await store.getAccount(session.user.id);
+  if (!account || typeof session.user.username !== "string") {
+    return null;
   }
+
+  return {
+    userId: session.user.id,
+    name: session.user.name,
+    username: session.user.username,
+    role: account.role,
+    familyCnic: account.familyCnic,
+    mustChangePassword: account.mustChangePassword,
+  };
 }
 
 export function principalHasCapability(

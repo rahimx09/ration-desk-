@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { APP_ROLES, createAuthzStore, type AppRole } from "@/lib/authz-store";
+import { APP_ROLES, type AppRole } from "@/lib/postgres-authz-store";
 import { provisionAccount } from "@/lib/account-service";
 import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
-import { createReviewStore } from "@/lib/review-store";
+import { createPostgresReviewStore } from "@/lib/postgres-review-store";
 
 export type ProvisionFormState = {
   kind: "idle" | "error" | "success";
@@ -129,18 +129,14 @@ export async function decideFamilyReviewAction(
     return { kind: "error", message: "A reason is required to reject a review case." };
   }
 
-  const store = createReviewStore();
-  try {
-    const result = store.decide(familyId, decision, reason, principal.userId);
-    if (!result.ok) {
-      return { kind: "error", message: result.error };
-    }
-    revalidatePath("/");
-    return {
-      kind: "success",
-      message: `Review recorded for ${result.maskedCnic}. Status is now ${result.status.replace("_", " ")}. This decision is final.`,
-    };
-  } finally {
-    store.close();
+  const store = createPostgresReviewStore();
+  const result = await store.decide(familyId, decision, reason, principal.userId);
+  if (!result.ok) {
+    return { kind: "error", message: result.error };
   }
+  revalidatePath("/");
+  return {
+    kind: "success",
+    message: `Review recorded for ${result.maskedCnic}. Status is now ${result.status.replace("_", " ")}. This decision is final.`,
+  };
 }
