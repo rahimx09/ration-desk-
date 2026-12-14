@@ -1,6 +1,7 @@
 import { FamilyRegistrationForm } from "./family-registration-form";
 import { StockForm } from "./stock-form";
 import { DistributionForm } from "./distribution-form";
+import { MonthlyReportForm } from "./monthly-report-form";
 import { createStockStore } from "@/lib/stock-store";
 import { ITEMS } from "@/lib/ration-desk";
 
@@ -89,6 +90,21 @@ export default function Home() {
         ) : (
           <p className="notice" role="status">
             Distribution is disabled until staff sign-in and role permissions are configured.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="report-heading" className="panel report-panel">
+        <h2 id="report-heading">Monthly report</h2>
+        <p className="section-description">
+          View distribution totals, area counts, ration usage, and eligible families not served.
+        </p>
+
+        {registrationEnabled ? (
+          <MonthlyReportForm />
+        ) : (
+          <p className="notice" role="status">
+            Monthly reports are disabled until management sign-in and role permissions are configured.
           </p>
         )}
       </section>

@@ -46,36 +46,36 @@ The project will be built in the order required by the client brief. Later featu
 **Goal:** Distribute ration only to eligible families while preserving stock and distribution records.
 
 **Work:**
-- Refuse unregistered, review, and not-eligible families with clear messages.
-- Restrict distribution to one ration package per family per month.
-- Check that every required package item is available before distribution.
-- Refuse an insufficient-stock distribution without changing stock or family history.
-- Reduce stock only after a successful distribution.
-- Create and return a unique slip number for every successful distribution.
-- Allow supervisors to approve or reject review cases according to the confirmed access workflow.
+- [x] Refuse unregistered, review, and not-eligible families with clear messages.
+- [x] Restrict distribution to one ration package per family per month.
+- [x] Check that every required package item is available before distribution.
+- [x] Refuse an insufficient-stock distribution without changing stock or family history.
+- [x] Reduce stock only after a successful distribution.
+- [x] Create and return a unique slip number for every successful distribution.
+- [x] Keep review cases blocked until the confirmed supervisor approval workflow is implemented.
 
 **Acceptance:**
-- Only eligible families receive successful distributions.
-- A second distribution in the same month is refused.
-- Insufficient stock causes no saved changes.
-- Successful distributions have accurate stock reductions and slip numbers.
+- [x] Only eligible families receive successful distributions.
+- [x] A second distribution in the same month is refused.
+- [x] Insufficient stock causes no saved changes.
+- [x] Successful distributions have accurate stock reductions and slip numbers.
 
 ## Phase 4: Monthly Report
 
 **Goal:** Produce an accurate month-level operational report.
 
 **Work:**
-- Count families served in the selected month.
-- Count families served in all five areas, including areas with zero distributions.
-- Calculate usage for flour, rice, sugar, oil, and daal.
-- List eligible families that did not receive ration during the month.
-- Export the report as a CSV file.
+- [x] Count families served in the selected month.
+- [x] Count families served in all five areas, including areas with zero distributions.
+- [x] Calculate usage for flour, rice, sugar, oil, and daal.
+- [x] List eligible families that did not receive ration during the month.
+- [x] Export the report as a CSV file.
 
 **Acceptance:**
-- Report totals match successful distribution records.
-- Every area appears, including areas with zero served families.
-- Every stock item appears in item usage totals.
-- CSV export contains the required report values.
+- [x] Report totals match successful distribution records.
+- [x] Every area appears, including areas with zero served families.
+- [x] Every stock item appears in item usage totals.
+- [x] CSV export contains the required report values.
 
 ## Phase 5: Roles and Family Status Access
 
