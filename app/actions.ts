@@ -7,6 +7,7 @@ import { createDistributionStore } from "@/lib/distribution-store";
 import { createReportStore } from "@/lib/report-store";
 import type { FamilyInput, Status } from "@/lib/ration-desk";
 import type { PublicMonthlyReport } from "@/lib/report-store";
+import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
 
 export type FamilyFormState = {
   kind: "idle" | "error" | "success";
@@ -45,10 +46,11 @@ export async function registerFamilyAction(
   _previousState: FamilyFormState,
   formData: FormData,
 ): Promise<FamilyFormState> {
-  if (process.env.NODE_ENV === "production") {
+  const principal = await getCurrentPrincipal();
+  if (!principal || !principalHasCapability(principal, "register_family")) {
     return {
       kind: "error",
-      message: "Family registration is disabled until staff sign-in is configured.",
+      message: principal ? "You are not allowed to register families." : "Sign in to register families.",
     };
   }
 
@@ -83,10 +85,11 @@ export async function addStockAction(
   _previousState: StockFormState,
   formData: FormData,
 ): Promise<StockFormState> {
-  if (process.env.NODE_ENV === "production") {
+  const principal = await getCurrentPrincipal();
+  if (!principal || !principalHasCapability(principal, "add_stock")) {
     return {
       kind: "error",
-      message: "Stock changes are disabled until staff sign-in is configured.",
+      message: principal ? "You are not allowed to change stock." : "Sign in to change stock.",
     };
   }
 
@@ -115,10 +118,11 @@ export async function distributeAction(
   _previousState: DistributionFormState,
   formData: FormData,
 ): Promise<DistributionFormState> {
-  if (process.env.NODE_ENV === "production") {
+  const principal = await getCurrentPrincipal();
+  if (!principal || !principalHasCapability(principal, "distribute")) {
     return {
       kind: "error",
-      message: "Distribution is disabled until staff sign-in and role authorization are configured.",
+      message: principal ? "You are not allowed to distribute ration." : "Sign in to distribute ration.",
     };
   }
 
@@ -154,10 +158,11 @@ export async function getMonthlyReportAction(
   _previousState: ReportFormState,
   formData: FormData,
 ): Promise<ReportFormState> {
-  if (process.env.NODE_ENV === "production") {
+  const principal = await getCurrentPrincipal();
+  if (!principal || !principalHasCapability(principal, "view_reports")) {
     return {
       kind: "error",
-      message: "Monthly reports are disabled until management sign-in and role authorization are configured.",
+      message: principal ? "You are not allowed to view monthly reports." : "Sign in to view monthly reports.",
     };
   }
 

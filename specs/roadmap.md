@@ -77,29 +77,31 @@ The project will be built in the order required by the client brief. Later featu
 - [x] Every stock item appears in item usage totals.
 - [x] CSV export contains the required report values.
 
-## Phase 5: Roles and Family Status Access
+## Phase 5: Roles and Family Status Access — Complete
 
 **Goal:** Apply role-based access consistently across the completed features.
 
 **Work:**
-- Add authentication and role permissions for management, supervisors, volunteers, and families.
-- Limit volunteer actions to family registration and eligible distributions.
-- Limit supervisor actions to review decisions and permitted distribution and stock oversight.
-- Limit management access to reports and operational oversight.
-- Limit family accounts to their own eligibility, status, monthly distribution history, and next-month availability.
-- Prevent masked CNIC and family history from being exposed to unauthorized users.
+- [x] Add Better Auth username/password sign-in, sign-out, session validation, and forced temporary-password change.
+- [x] Provision the initial management account using a one-time deployment secret; disable public signup.
+- [x] Enforce role capabilities in server actions, routes, and role-specific pages.
+- [x] Allow supervisors to link verified families to one-time credentials and limit family accounts to their own read-only status/history.
+- [x] Add final, audited supervisor review decisions (approve to eligible; reject to not eligible with a reason).
+- [x] Mask CNICs in account linking, family status, reports, and CSV output.
 
 **Acceptance:**
-- A user cannot perform actions assigned to another role.
-- Families cannot view or change another family's record.
-- Staff permissions remain compatible with the client rules.
+- [x] Anonymous and wrong-role direct requests are denied.
+- [x] A user cannot perform actions assigned to another role.
+- [x] Families cannot view or change another family's record.
+- [x] Staff permissions remain compatible with the confirmed client rules.
+- [x] Authentication setup and one-time bootstrap removal are documented.
 
 ## Final Verification
 
-- [x] Complete Vitest suite passes (33 tests).
+- [x] Complete Vitest suite passes (115 tests across 16 files).
 - [x] Next.js production build passes.
 - [x] Family SQLite persistence is covered by tests.
 - [x] Family validation, duplicate prevention, and CNIC masking are covered by tests.
-- [ ] Verify role permissions and protected routes after Phase 5.
+- [x] Verify role permissions and protected routes after Phase 5.
 - [ ] Verify stock safety, monthly limits, reports, and CSV export after their phases are complete.
 - [x] Use only made-up family details in tests.

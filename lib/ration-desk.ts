@@ -15,6 +15,7 @@ export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
 export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
+export type ReviewDecision = "approve" | "reject";
 
 /** What the volunteer types when registering a family. */
 export type FamilyInput = {
@@ -49,6 +50,11 @@ export type RationDesk = {
   getStock(): Record<Item, number>;
   getLowStockItems(): Item[];
   distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }>; // date like "2026-12-14"
+  decideReview(
+    cnic: string,
+    decision: ReviewDecision,
+    reason?: string,
+  ): Result<{ status: Status }>;
   getMonthlyReport(month: string): MonthlyReport; // month like "2026-12"
   getData(): DeskData;
 };
@@ -362,6 +368,29 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       data.nextSlip += 1;
 
       return { ok: true, slip, package: packageCopy };
+    },
+
+    decideReview(cnic, decision, reason) {
+      if (!/^\d{5}-\d{7}-\d$/.test(cnic)) {
+        return { ok: false, error: "Enter a valid registered family CNIC." };
+      }
+      if (decision !== "approve" && decision !== "reject") {
+        return { ok: false, error: "Choose approve or reject." };
+      }
+      const family = data.families.find((savedFamily) => savedFamily.cnic === cnic);
+      if (!family) {
+        return { ok: false, error: "This family is not registered." };
+      }
+      if (family.status !== "review") {
+        return { ok: false, error: "This family does not have a pending review." };
+      }
+      if (decision === "reject" && (typeof reason !== "string" || reason.trim().length === 0)) {
+        return { ok: false, error: "A reason is required to reject a review case." };
+      }
+
+      const status: Status = decision === "approve" ? "eligible" : "not_eligible";
+      family.status = status;
+      return { ok: true, status };
     },
 
     getMonthlyReport(month) {

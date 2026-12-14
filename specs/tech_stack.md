@@ -32,18 +32,19 @@
 - Recommended hosted setup: PostgreSQL on the deployment platform.
 
 The database implementation should not move the existing business rules out of `lib/ration-desk.ts`.
-The family feature currently uses local SQLite. The production database and migration approach still need to be selected before deployment.
+The current application uses one persistent SQLite database for families, stock, distributions, reports, authentication, and role links. Use a single persistent Node.js deployment; multi-instance hosting requires a shared database migration plan.
 
 ## Authentication and Authorization
 
-- Implement role-based login for management, supervisors, volunteers, and families.
-- Store passwords using a secure password hashing library; never store plain-text passwords.
-- Protect routes and server actions on both the UI and server.
-- Define permissions per role and keep family access restricted to the authenticated family's own record.
-- Mask CNIC values in all views and APIs.
-- Until staff authentication is implemented, family registration must remain disabled in production. Do not expose the unauthenticated development form publicly.
-
-The final authentication provider can be selected from a Next.js-compatible library or framework; it must support secure sessions and server-side authorization.
+- **Better Auth:** Username/password authentication with server-side sessions and Next.js App Router integration.
+- Public signup is disabled. The initial management account is provisioned once through the secret-protected bootstrap endpoint; management creates other staff accounts.
+- Supervisors verify families in person and link the account. Temporary credentials are shown once and must be changed at first sign-in.
+- Passwords are hashed by Better Auth. Never store or log plain-text passwords, session secrets, or credentials.
+- Enforce capabilities in every server action and route handler, not only in the UI.
+- Volunteers register families, add stock, and distribute ration. Supervisors can do those tasks plus review cases, view reports, and link family access. Management can perform staff operations, view reports, link family access, and manage staff accounts. Families can view only their own status and history.
+- Family identity is derived from the authenticated account link. Mask CNIC values in views and responses.
+- `BETTER_AUTH_SECRET` must be at least 32 characters. Set `BETTER_AUTH_URL` to the deployment base URL. Use `BOOTSTRAP_MANAGEMENT_SECRET` only for first setup, then remove it.
+- Online account recovery is not implemented. Lost credentials require in-person handling by management.
 
 ## Styling
 
