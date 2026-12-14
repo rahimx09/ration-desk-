@@ -149,12 +149,110 @@ h1 {
   color: #624b14;
 }
 
+.stock-panel {
+  margin-top: 24px;
+}
+
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stock-card {
+  min-height: 116px;
+  padding: 14px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background: #f8faf8;
+  text-transform: capitalize;
+}
+
+.stock-card h3 {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+}
+
+.stock-card strong {
+  display: block;
+  font-size: 1.8rem;
+}
+
+.stock-card span {
+  display: inline-block;
+  margin-top: 8px;
+  color: #8e2d24;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.stock-card.low-stock {
+  border-color: #dfaaa2;
+  background: #fff5f3;
+}
+
+.stock-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 18px;
+  margin-top: 24px;
+  border-top: 1px solid #e5ebe7;
+  padding-top: 24px;
+}
+
+.stock-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.stock-form select,
+.stock-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #bdcbc2;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  text-transform: none;
+}
+
+.stock-form button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #24633e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stock-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 @media (max-width: 580px) {
   .page-shell {
     margin: 28px auto;
   }
 
   .family-form {
+    grid-template-columns: 1fr;
+  }
+
+  .stock-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stock-form {
     grid-template-columns: 1fr;
   }
 }

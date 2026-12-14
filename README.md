@@ -6,7 +6,7 @@ Ration Desk is a web app for welfare desk operations. The current implementation
 
 ## Features
 - [x] Feature 1: Families (registration and eligibility)
-- [ ] Feature 2: Stock
+- [x] Feature 2: Stock
 - [ ] Feature 3: Distribution day
 - [ ] Feature 4: Monthly report
 - [x] Optional level 2: database (local SQLite)

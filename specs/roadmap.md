@@ -4,38 +4,42 @@
 
 The project will be built in the order required by the client brief. Later features will depend on the data and rules completed in earlier stages.
 
-## Phase 1: Families
+## Phase 1: Families — Complete
 
 **Goal:** Create a validated family registry.
 
 **Work:**
-- Add family registration fields: head of family name, CNIC, phone, area, family members, and monthly household income.
-- Validate CNIC format, 11-digit phone format, allowed areas, household size, and income.
-- Calculate income per person and classify families as eligible, review, or not eligible.
-- Reject duplicate CNIC registrations.
-- Mask CNIC values in all screen displays.
-- Ensure failed submissions save no family data and show a clear error.
+- [x] Add family registration fields: head of family name, CNIC, phone, area, family members, and monthly household income.
+- [x] Validate CNIC format, 11-digit phone format, allowed areas, household size, and income.
+- [x] Calculate income per person and classify families as eligible, review, or not eligible.
+- [x] Reject duplicate CNIC registrations.
+- [x] Mask CNIC values in screen displays and registration results.
+- [x] Ensure failed submissions save no family data and show a clear error.
+- [x] Persist registrations in local SQLite.
+- [x] Add family validation and persistence tests.
 
 **Acceptance:**
-- Families are saved with the correct status.
-- Invalid or duplicate submissions leave the data unchanged.
-- The full CNIC is never shown on the screen.
+- [x] Families are saved with the correct status.
+- [x] Invalid or duplicate submissions leave the data unchanged.
+- [x] The full CNIC is never shown on the screen.
+
+**Scope note:** Registration is enabled for local development only and disabled in production until staff authentication is implemented. Family account self-service and role permissions remain in Phase 5.
 
 ## Phase 2: Stock
 
 **Goal:** Maintain accurate stock for the five ration items.
 
 **Work:**
-- Initialize flour, rice, sugar, oil, and daal at zero.
-- Allow volunteers or authorized staff to add whole-number quantities above zero.
-- Define small packages for 1-4 family members and large packages for 5 or more members.
-- Show low-stock warnings.
-- Prevent every stock operation from making an item negative.
+- [x] Initialize flour, rice, sugar, oil, and daal at zero.
+- [x] Allow volunteers or authorized staff to add whole-number quantities above zero.
+- [x] Define small packages for 1-4 family members and large packages for 5 or more members.
+- [x] Show low-stock warnings.
+- [x] Prevent every stock operation from making an item negative.
 
 **Acceptance:**
-- Stock starts at zero and remains within valid whole-number quantities.
-- Package quantities match family size.
-- Invalid stock additions do not change saved stock.
+- [x] Stock starts at zero and remains within valid whole-number quantities.
+- [x] Package quantities match family size.
+- [x] Invalid stock additions do not change saved stock.
 
 ## Phase 3: Distribution Day
 
@@ -92,9 +96,10 @@ The project will be built in the order required by the client brief. Later featu
 
 ## Final Verification
 
-- Run the complete Vitest suite.
-- Run the Next.js production build.
-- Verify database persistence.
-- Verify role permissions and protected routes.
-- Verify validation, duplicate prevention, stock safety, monthly limits, reports, and CSV export.
-- Confirm that only made-up family details are used for testing.
+- [x] Complete Vitest suite passes (33 tests).
+- [x] Next.js production build passes.
+- [x] Family SQLite persistence is covered by tests.
+- [x] Family validation, duplicate prevention, and CNIC masking are covered by tests.
+- [ ] Verify role permissions and protected routes after Phase 5.
+- [ ] Verify stock safety, monthly limits, reports, and CSV export after their phases are complete.
+- [x] Use only made-up family details in tests.

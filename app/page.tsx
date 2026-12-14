@@ -1,7 +1,19 @@
 import { FamilyRegistrationForm } from "./family-registration-form";
+import { StockForm } from "./stock-form";
+import { createStockStore } from "@/lib/stock-store";
+import { ITEMS } from "@/lib/ration-desk";
 
 export default function Home() {
   const registrationEnabled = process.env.NODE_ENV !== "production";
+  const stockStore = createStockStore();
+  let stock;
+  let lowStockItems;
+  try {
+    stock = stockStore.getStock();
+    lowStockItems = stockStore.getLowStockItems();
+  } finally {
+    stockStore.close();
+  }
 
   return (
     <main className="page-shell">
@@ -33,6 +45,37 @@ export default function Home() {
           </section>
         </>
       )}
+
+      <section aria-labelledby="stock-heading" className="panel stock-panel">
+        <h2 id="stock-heading">Ration stock</h2>
+        <p className="section-description">
+          Current quantities for each ration item. Low stock is shown when the item is below
+          the small-package quantity.
+        </p>
+
+        <div className="stock-grid" aria-label="Current stock">
+          {ITEMS.map((item) => (
+            <article
+              className={
+                lowStockItems.includes(item) ? "stock-card low-stock" : "stock-card"
+              }
+              key={item}
+            >
+              <h3>{item}</h3>
+              <strong>{stock[item]}</strong>
+              {lowStockItems.includes(item) && <span>Low stock</span>}
+            </article>
+          ))}
+        </div>
+
+        {registrationEnabled ? (
+          <StockForm />
+        ) : (
+          <p className="notice" role="status">
+            Stock changes are disabled until staff sign-in and role permissions are configured.
+          </p>
+        )}
+      </section>
     </main>
   );
 }

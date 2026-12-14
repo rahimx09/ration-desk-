@@ -2,12 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { createFamilyStore } from "@/lib/family-store";
+import { createStockStore } from "@/lib/stock-store";
 import type { FamilyInput, Status } from "@/lib/ration-desk";
 
 export type FamilyFormState = {
   kind: "idle" | "error" | "success";
   message: string;
   status?: Status;
+};
+
+export type StockFormState = {
+  kind: "idle" | "error" | "success";
+  message: string;
 };
 
 function getText(formData: FormData, key: string): string {
@@ -52,6 +58,38 @@ export async function registerFamilyAction(
       kind: "success",
       status: result.status,
       message: `Family registered. CNIC: ${result.maskedCnic}. Status: ${result.status.replace("_", " ")}.`,
+    };
+  } finally {
+    store.close();
+  }
+}
+
+export async function addStockAction(
+  _previousState: StockFormState,
+  formData: FormData,
+): Promise<StockFormState> {
+  if (process.env.NODE_ENV === "production") {
+    return {
+      kind: "error",
+      message: "Stock changes are disabled until staff sign-in is configured.",
+    };
+  }
+
+  const item = getText(formData, "item");
+  const quantityText = getText(formData, "quantity");
+  const quantity = /^\d+$/.test(quantityText) ? Number(quantityText) : Number.NaN;
+  const store = createStockStore();
+
+  try {
+    const result = store.add(item, quantity);
+    if (!result.ok) {
+      return { kind: "error", message: result.error };
+    }
+
+    revalidatePath("/");
+    return {
+      kind: "success",
+      message: `Added ${quantity} ${item}. Current stock is ${result.stock[item as keyof typeof result.stock]}.`,
     };
   } finally {
     store.close();
