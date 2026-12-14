@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createFamilyStore } from "@/lib/family-store";
 import { createStockStore } from "@/lib/stock-store";
 import { createDistributionStore } from "@/lib/distribution-store";
+import { createReportStore } from "@/lib/report-store";
 import type { FamilyInput, Status } from "@/lib/ration-desk";
+import type { PublicMonthlyReport } from "@/lib/report-store";
 
 export type FamilyFormState = {
   kind: "idle" | "error" | "success";
@@ -20,6 +22,13 @@ export type StockFormState = {
 export type DistributionFormState = {
   kind: "idle" | "error" | "success";
   message: string;
+};
+
+export type ReportFormState = {
+  kind: "idle" | "error" | "success";
+  message: string;
+  report?: PublicMonthlyReport;
+  month?: string;
 };
 
 function getText(formData: FormData, key: string): string {
@@ -135,6 +144,40 @@ export async function distributeAction(
     return {
       kind: "error",
       message: "Distribution could not be saved. No stock or distribution changes were made.",
+    };
+  } finally {
+    store.close();
+  }
+}
+
+export async function getMonthlyReportAction(
+  _previousState: ReportFormState,
+  formData: FormData,
+): Promise<ReportFormState> {
+  if (process.env.NODE_ENV === "production") {
+    return {
+      kind: "error",
+      message: "Monthly reports are disabled until management sign-in and role authorization are configured.",
+    };
+  }
+
+  const month = getText(formData, "month");
+  const store = createReportStore();
+  try {
+    const report = store.getMonthlyReport(month);
+    return {
+      kind: "success",
+      message: `Monthly report loaded for ${month}.`,
+      report,
+      month,
+    };
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return { kind: "error", message: "Month must be in YYYY-MM format." };
+    }
+    return {
+      kind: "error",
+      message: "The monthly report could not be loaded. Saved report data may be invalid.",
     };
   } finally {
     store.close();
