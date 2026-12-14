@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildMonthlyReportCsv } from "@/lib/monthly-report-csv";
 import { createReportStore } from "@/lib/report-store";
+import { getCurrentPrincipal, principalHasCapability } from "@/lib/authorization";
 
 export async function GET(request: NextRequest) {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json(
-      { error: "Monthly reports require management sign-in and role authorization." },
-      { status: 403 },
-    );
+  const principal = await getCurrentPrincipal();
+  if (!principal) {
+    return NextResponse.json({ error: "Sign in to view monthly reports." }, { status: 401 });
+  }
+  if (!principalHasCapability(principal, "view_reports")) {
+    return NextResponse.json({ error: "You are not allowed to view monthly reports." }, { status: 403 });
   }
 
   const month = request.nextUrl.searchParams.get("month") ?? "";
