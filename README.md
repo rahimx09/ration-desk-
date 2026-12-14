@@ -81,7 +81,7 @@ npm run dev
 
 Set `DATABASE_URL` to the Neon **pooled** connection string, `DATABASE_URL_UNPOOLED` to its **direct** connection string, and `BETTER_AUTH_SECRET` to a random secret of at least 32 characters in `.env.local`. Neon CLI can link an existing project and pull both connection settings; this repository is linked to the `ration-desk-migration-2026-12-14` branch. Then run the commands above and open [http://localhost:3000](http://localhost:3000). The app creates its PostgreSQL tables automatically on the first request, using the direct URL for schema migrations and the pooled URL for normal app traffic.
 
-Do not use the pooled URL for schema migrations. Do not commit `.env.local`.
+Neon URLs should use `sslmode=verify-full`. If Neon CLI provides `sslmode=require`, replace it with `verify-full` to keep strict certificate verification and avoid a `pg-connection-string` deprecation warning. Do not use the pooled URL for schema migrations. Do not commit `.env.local`.
 
 ## Simple Account Setup
 
